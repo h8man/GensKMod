@@ -103,6 +103,10 @@ textureB = {}
 textureACellCount = 0
 textureBCellCount = 0
 textureCellTotal = NSize * NSize
+textureMinX = nil
+textureMaxX = nil
+textureMinY = nil
+textureMaxY = nil
   
 kmod.log("VRAM Scramble - PREFILL")
 
@@ -140,10 +144,15 @@ while not kmod.should_stop() do
   tile_y = math.floor(iVS/8)+math.floor(NSize/2);
   kmod.clearlog()
 
+  local discoveredWidth = textureMinX and (textureMaxX - textureMinX + 1) or 0
+  local discoveredHeight = textureMinY and (textureMaxY - textureMinY + 1) or 0
+  local discoveredCellTotal = math.max(1, discoveredWidth * discoveredHeight)
+
   kmod.log(string.format("VDP regs: R1=%02X R2=%02X R4=%02X R12=%02X R16=%02X", reg1, reg2, reg4, reg12, reg16))
   kmod.log(string.format("Layout: PlaneA=%04X PlaneB=%04X | Visible=%dx%d Plane=%dx%d", PlaneA, PlaneB, hNTSC40, vNTSC40, hPlane, vPlane))
   kmod.log(string.format("Scroll: raw HS=%04X VS=%04X | signed HS=%d VS=%d | tiles HS8=%d VS8=%d | origin=(%d, %d)", uHS, uVS, iHS, iVS, HS8, VS8, tile_x, tile_y))
   kmod.log(string.format("Texture fill: A=%d/%d (%.1f%%) B=%d/%d (%.1f%%)", textureACellCount, textureCellTotal, textureACellCount * 100 / textureCellTotal, textureBCellCount, textureCellTotal, textureBCellCount * 100 / textureCellTotal))
+  kmod.log(string.format("Infill rate: A=%d/%d (%.1f%%) B=%d/%d (%.1f%%)", textureACellCount, discoveredCellTotal, textureACellCount * 100 / discoveredCellTotal, textureBCellCount, discoveredCellTotal, textureBCellCount * 100 / discoveredCellTotal))
 
   if magicNumberFoundA then
 	kmod.log(string.format("WARNING: MagicNumber 0x%04X was read from Plane A VRAM and stored in textureA", MagicNumber))
@@ -164,7 +173,13 @@ while not kmod.should_stop() do
 		local v_offset = (j+VS8)%vPlane
 		local tileA = vdp.readwordvram(PlaneA+2*h_offset+2*v_offset*hPlane)
 		local tileB = vdp.readwordvram(PlaneB+2*h_offset+2*v_offset*hPlane)
-		if textureA[textureIndex] == nil then textureACellCount = textureACellCount + 1 end
+		if textureA[textureIndex] == nil then
+		  textureACellCount = textureACellCount + 1
+		  textureMinX = textureMinX and math.min(textureMinX, outputX) or outputX
+		  textureMaxX = textureMaxX and math.max(textureMaxX, outputX) or outputX
+		  textureMinY = textureMinY and math.min(textureMinY, outputY) or outputY
+		  textureMaxY = textureMaxY and math.max(textureMaxY, outputY) or outputY
+		end
 		if textureB[textureIndex] == nil then textureBCellCount = textureBCellCount + 1 end
 		textureA[textureIndex] = tileA
 		textureB[textureIndex] = tileB
