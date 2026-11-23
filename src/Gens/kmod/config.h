@@ -1,6 +1,9 @@
 #ifndef KMOD_CONFIG_H
 #define KMOD_CONFIG_H
 
+#define KMOD_LUA_INSTRUCTION_COUNT_MIN 1000U
+#define KMOD_LUA_MODULE_DEFAULT_INSTRUCTION_COUNT 10000U
+#define KMOD_LUA_INSTRUCTION_COUNT_MAX 1000000U
 
 struct ConfigKMod_struct {
 	BOOL	bAutoWatch;
@@ -22,6 +25,7 @@ struct ConfigKMod_struct {
 	unsigned int gdb_s68kport;
 	unsigned int gdb_msh2port;
 	unsigned int gdb_ssh2port;
+	unsigned int luaInstructionCount;
 	char	logfile[MAX_PATH];
 };
 

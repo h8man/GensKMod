@@ -237,7 +237,7 @@ void Init_KMod( )
 
 void Update_KMod( )
 {
-	lua_module_update();
+	lua_module_update((int)KConf.luaInstructionCount);
 	if (!Genesis_Started && !SegaCD_Started && !_32X_Started)
 		return;
 

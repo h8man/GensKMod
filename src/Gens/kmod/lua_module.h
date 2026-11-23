@@ -3,6 +3,8 @@
 
 #include <windows.h>
 
+#define LUA_MODULE_DEFAULT_INSTRUCTION_COUNT 10000
+
 typedef enum LuaModuleState
 {
 	LUA_MODULE_STATE_CLOSED,
@@ -25,7 +27,7 @@ BOOL lua_module_get_current_script(char *buffer, DWORD bufferSize);
 BOOL lua_module_run(const char *buff, const char *tag);
 BOOL lua_module_stop(void);
 BOOL lua_module_abort(void);
-void lua_module_update(void);
+void lua_module_update(int instructionCount);
 
 #ifdef __cplusplus
 }

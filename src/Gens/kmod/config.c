@@ -77,6 +77,9 @@ void SaveConfig_KMod()
 
 	wsprintf(debug_string, "%d", KConf.gdb_ssh2port);
 	WritePrivateProfileString("Debug", "gdbssh2", debug_string, Conf_File);
+
+	wsprintf(debug_string, "%u", KConf.luaInstructionCount);
+	WritePrivateProfileString("Debug", "LuaInstructionCount", debug_string, Conf_File);
 }
 
 void RefreshSpyButtons(HWND hwnd)
@@ -177,6 +180,15 @@ static void SetUIntToEdit(HWND hwnd, int item, unsigned int value)
 	SetDlgItemText(hwnd, item, buffer);
 }
 
+static unsigned int ClampLuaInstructionCount(unsigned int value)
+{
+	if (value < KMOD_LUA_INSTRUCTION_COUNT_MIN)
+		return KMOD_LUA_INSTRUCTION_COUNT_MIN;
+	if (value > KMOD_LUA_INSTRUCTION_COUNT_MAX)
+		return KMOD_LUA_INSTRUCTION_COUNT_MAX;
+	return value;
+}
+
 BOOL CALLBACK ConfigKDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
 {
 	switch (Message)
@@ -231,6 +243,10 @@ BOOL CALLBACK ConfigKDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lPar
 		SetUIntToEdit(hwnd, IDC_DCONFIG_GDBPORTS68K, KConf.gdb_s68kport);
 		SetUIntToEdit(hwnd, IDC_DCONFIG_GDBPORTMSH2, KConf.gdb_msh2port);
 		SetUIntToEdit(hwnd, IDC_DCONFIG_GDBPORTSSH2, KConf.gdb_ssh2port);
+		SetUIntToEdit(hwnd, IDC_DCONFIG_LUA_INSTRUCTION_COUNT,
+			KConf.luaInstructionCount);
+		SendDlgItemMessage(hwnd, IDC_DCONFIG_LUA_INSTRUCTION_COUNT,
+			EM_SETLIMITTEXT, 7, 0);
 
 		RefreshSpyButtons(hwnd);
 		RefreshGDBControls(hwnd);
@@ -273,6 +289,8 @@ BOOL CALLBACK ConfigKDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lPar
 			KConf.gdb_s68kport = GetUIntFromEdit(hwnd, IDC_DCONFIG_GDBPORTS68K);
 			KConf.gdb_msh2port = GetUIntFromEdit(hwnd, IDC_DCONFIG_GDBPORTMSH2);
 			KConf.gdb_ssh2port = GetUIntFromEdit(hwnd, IDC_DCONFIG_GDBPORTSSH2);
+			KConf.luaInstructionCount = ClampLuaInstructionCount(
+				GetUIntFromEdit(hwnd, IDC_DCONFIG_LUA_INSTRUCTION_COUNT));
 			SaveConfig_KMod();
 			EndDialog(hwnd, IDOK);
 			break;
@@ -325,4 +343,6 @@ void LoadConfig_KMod()
 	KConf.gdb_s68kport = GetPrivateProfileInt("Debug", "gdbs68k", 6869, Conf_File);
 	KConf.gdb_msh2port = GetPrivateProfileInt("Debug", "gdbmsh2", 6870, Conf_File);
 	KConf.gdb_ssh2port = GetPrivateProfileInt("Debug", "gdbssh2", 6871, Conf_File);
+	KConf.luaInstructionCount = ClampLuaInstructionCount((unsigned int)GetPrivateProfileInt(
+		"Debug", "LuaInstructionCount", KMOD_LUA_MODULE_DEFAULT_INSTRUCTION_COUNT, Conf_File));
 }

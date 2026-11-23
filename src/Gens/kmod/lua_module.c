@@ -204,7 +204,7 @@ BOOL lua_module_abort(void)
 	return TRUE;
 }
 
-void lua_module_update(void)
+void lua_module_update(int instructionCount)
 {
 	LuaRunRequest *request = NULL;
 	LuaScriptStatus result;
@@ -226,9 +226,12 @@ void lua_module_update(void)
 
 	if (request != NULL)
 	{
+		if (instructionCount < 1)
+			instructionCount = LUA_MODULE_DEFAULT_INSTRUCTION_COUNT;
 		luaCoroutine = lua_newthread(luaState);
 		luaCoroutineRef = luaL_ref(luaState, LUA_REGISTRYINDEX);
-		lua_sethook(luaCoroutine, LuaExecutionHook, LUA_MASKCOUNT, 1000);
+		lua_sethook(luaCoroutine, LuaExecutionHook, LUA_MASKCOUNT,
+			instructionCount);
 		status = luaL_loadbufferx(luaCoroutine, request->source, strlen(request->source),
 			request->chunkName, NULL);
 		free(request->source);
